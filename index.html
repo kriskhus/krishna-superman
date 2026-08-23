@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penguin Check 🐧</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #eaf7ff, #ffffff);
+    color: #172033;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .45;
+    background-image:
+      radial-gradient(circle at 15% 20%, white 0 3px, transparent 4px),
+      radial-gradient(circle at 70% 30%, white 0 4px, transparent 5px),
+      radial-gradient(circle at 40% 75%, white 0 3px, transparent 4px),
+      radial-gradient(circle at 85% 80%, white 0 4px, transparent 5px);
+    background-size: 180px 180px;
+  }
+
+  .card {
+    width: min(900px, 92vw);
+    padding: 38px 35px 30px;
+    text-align: center;
+    background: rgba(255,255,255,.94);
+    border: 1px solid #dcecff;
+    border-radius: 28px;
+    box-shadow: 0 25px 70px rgba(42, 94, 130, .16);
+    position: relative;
+    z-index: 2;
+  }
+
+  .logo {
+    font-size: 58px;
+    margin-bottom: 5px;
+    animation: bob 2s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    50% { transform: translateY(-8px); }
+  }
+
+  h1 {
+    margin: 5px 0 8px;
+    font-size: clamp(34px, 6vw, 62px);
+    letter-spacing: -2px;
+  }
+
+  h1 span { color: #1476e8; }
+
+  .subtitle {
+    font-size: 18px;
+    color: #667085;
+    margin-bottom: 28px;
+  }
+
+  .question {
+    font-size: clamp(25px, 4vw, 38px);
+    font-weight: 800;
+    margin: 15px 0 28px;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    border: 0;
+    border-radius: 14px;
+    padding: 17px 28px;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    min-width: 245px;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+
+  button:hover {
+    transform: translateY(-3px);
+  }
+
+  .yes {
+    background: #16a34a;
+    box-shadow: 0 10px 24px rgba(22,163,74,.25);
+  }
+
+  .no {
+    background: #ef4444;
+    box-shadow: 0 10px 24px rgba(239,68,68,.25);
+  }
+
+  .result {
+    min-height: 32px;
+    margin-top: 25px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #475467;
+  }
+
+  .progress {
+    margin-top: 25px;
+    color: #98a2b3;
+    font-size: 14px;
+  }
+
+  .footer {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+    color: #98a2b3;
+    font-size: 13px;
+  }
+
+  .confetti {
+    position: fixed;
+    top: -20px;
+    width: 9px;
+    height: 14px;
+    animation: fall 1.7s linear forwards;
+    z-index: 10;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(110vh) rotate(720deg);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .card { padding: 30px 20px; }
+    button { width: 100%; }
+  }
+</style>
+</head>
+
+<body>
+<div class="snow"></div>
+
+<main class="card">
+  <div class="logo">🐧</div>
+  <h1>Penguin <span>Check</span></h1>
+  <div class="subtitle">Answer honestly to proceed to the next question 😂</div>
+
+  <div id="quiz">
+    <div class="question" id="question">Are u a penguin? 🐧</div>
+
+    <div class="buttons">
+      <button class="yes" onclick="answer(true)">Yes, I am a penguin 🐧</button>
+      <button class="no" onclick="answer(false)">No, I am not a penguin 🤔</button>
+    </div>
+
+    <div class="result" id="result"></div>
+    <div class="progress" id="progress">Question 1 of 5</div>
+  </div>
+
+  <div class="footer">Made with ❤️ for fun • No penguins were harmed</div>
+</main>
+
+<script>
+const questions = [
+  "Are u a penguin? 🐧",
+  "Are u secretly a penguin? 👀",
+  "Can u survive in Antarctica? ❄️",
+  "Do u waddle when nobody is watching? 😂",
+  "Okay... are u REALLY not a penguin? 🤨"
+];
+
+let current = 0;
+
+const questionEl = document.getElementById("question");
+const resultEl = document.getElementById("result");
+const progressEl = document.getElementById("progress");
+
+function answer(isYes) {
+  const messages = isYes
+    ? [
+        "HAHA! I knew it! 🐧😂",
+        "Interesting... very penguin-like. 👀",
+        "Confirmed: suspiciously penguin-ish! ❄️",
+        "Your penguin credentials are looking strong. 😂",
+        "FINAL VERDICT: You are 100% penguin material! 🐧"
+      ]
+    : [
+        "Hmm... I'm not convinced. 🤨",
+        "That's exactly what a penguin would say! 🐧",
+        "Suspicious answer detected! 🚨",
+        "The penguin detector disagrees. 😂",
+        "Nice try... but the evidence says PENGUIN! 🐧"
+      ];
+
+  resultEl.textContent = messages[current];
+
+  if (current < questions.length - 1) {
+    current++;
+    setTimeout(() => {
+      questionEl.textContent = questions[current];
+      progressEl.textContent = `Question ${current + 1} of ${questions.length}`;
+      resultEl.textContent = "";
+    }, 650);
+  } else {
+    setTimeout(showFinal, 700);
+  }
+}
+
+function showFinal() {
+  questionEl.innerHTML = "🎉 PRANK COMPLETE 🎉";
+  document.querySelector(".buttons").innerHTML =
+    '<button class="yes" onclick="location.reload()">Play Again 🔄</button>';
+  resultEl.innerHTML =
+    "You have successfully completed the highly scientific Penguin Verification Test. 🐧😂";
+  progressEl.textContent = "Result: Definitely suspicious";
+  confetti();
+}
+
+function confetti() {
+  for (let i = 0; i < 70; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti";
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.animationDelay = Math.random() * .7 + "s";
+    piece.style.background = ["#1476e8", "#16a34a", "#ef4444", "#f59e0b"][Math.floor(Math.random() * 4)];
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 2500);
+  }
+}
+</script>
+</body>
+</html>
